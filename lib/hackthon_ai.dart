@@ -46,18 +46,10 @@ class _RescueAIAppState extends State<RescueAIApp> {
   Timer? disasterTimer;
   Timer? movementTimer;
 
-  // ======================================================
-  // TEAM RESCUE COUNTS
-  // ======================================================
-
   int alphaRescued = 0;
   int betaRescued = 0;
 
   String currentMode = "NORMAL";
-
-  // ======================================================
-  // RESCUE TEAMS
-  // ======================================================
 
   final List<Map<String, dynamic>> teams = [
     {
@@ -80,21 +72,9 @@ class _RescueAIAppState extends State<RescueAIApp> {
     },
   ];
 
-  // ======================================================
-  // DISASTERS
-  // ======================================================
-
   final List<Map<String, dynamic>> disasters = [];
 
-  // ======================================================
-  // BLOCKED ROADS
-  // ======================================================
-
   final List<LatLng> blockedRoads = [];
-
-  // ======================================================
-  // SHELTERS
-  // ======================================================
 
   final List<Map<String, dynamic>> shelters = [
     {
@@ -254,10 +234,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
             lngDiff * lngDiff,
       );
 
-      // ======================================================
-      // REACHED TARGET
-      // ======================================================
-
       if (distance < 0.001) {
         if (team["returning"] == false) {
           team["returning"] = true;
@@ -291,10 +267,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
         continue;
       }
 
-      // ======================================================
-      // ROAD BLOCK DETECTION
-      // ======================================================
-
       bool rerouting = false;
 
       for (final road in blockedRoads) {
@@ -315,18 +287,10 @@ class _RescueAIAppState extends State<RescueAIApp> {
         }
       }
 
-      // ======================================================
-      // MOVE SPEED
-      // ======================================================
-
       double step =
       currentMode == "EVACUATION"
           ? 0.0012
           : 0.0008;
-
-      // ======================================================
-      // REROUTE MOVEMENT
-      // ======================================================
 
       double moveLat =
           (latDiff / distance) * step;
@@ -493,11 +457,14 @@ class _RescueAIAppState extends State<RescueAIApp> {
 
         title: Row(
           children: [
-            const Text(
-              "🚨 Rescue Route AI",
-              style: TextStyle(
-                color: Colors.redAccent,
-                fontWeight: FontWeight.bold,
+            const Expanded(
+              child: Text(
+                "🚨 Rescue Route AI",
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.redAccent,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
 
@@ -587,10 +554,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
                   "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
                 ),
 
-                // ======================================================
-                // EVACUATION ROUTES
-                // ======================================================
-
                 if (currentMode == "EVACUATION")
                   PolylineLayer(
                     polylines: shelters.map((shelter) {
@@ -606,10 +569,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
                       );
                     }).toList(),
                   ),
-
-                // ======================================================
-                // DISASTER CIRCLES
-                // ======================================================
 
                 CircleLayer(
                   circles: disasters.map((d) {
@@ -630,10 +589,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
                     );
                   }).toList(),
                 ),
-
-                // ======================================================
-                // DISASTER LABELS
-                // ======================================================
 
                 MarkerLayer(
                   markers: disasters.map((d) {
@@ -680,10 +635,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
                   }).toList(),
                 ),
 
-                // ======================================================
-                // SHELTERS
-                // ======================================================
-
                 if (currentMode == "EVACUATION")
                   MarkerLayer(
                     markers: shelters.map((shelter) {
@@ -721,10 +672,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
                     }).toList(),
                   ),
 
-                // ======================================================
-                // BLOCKED ROADS
-                // ======================================================
-
                 MarkerLayer(
                   markers:
                   blockedRoads.map((road) {
@@ -760,10 +707,6 @@ class _RescueAIAppState extends State<RescueAIApp> {
                     );
                   }).toList(),
                 ),
-
-                // ======================================================
-                // TEAMS
-                // ======================================================
 
                 MarkerLayer(
                   markers: teams.map((team) {
@@ -806,195 +749,199 @@ class _RescueAIAppState extends State<RescueAIApp> {
           ),
 
           // ======================================================
-          // BOTTOM PANELS
+          // RESPONSIVE BOTTOM PANELS
           // ======================================================
 
           Expanded(
             flex: 2,
 
-            child: Row(
-              children: [
-                // ======================================================
-                // SYSTEM STATUS
-                // ======================================================
+            child: LayoutBuilder(
+              builder: (context, constraints) {
 
-                Expanded(
-                  child: Container(
-                    margin:
-                    const EdgeInsets.all(10),
+                // MOBILE VIEW
 
-                    padding:
-                    const EdgeInsets.all(15),
+                if (constraints.maxWidth < 700) {
+                  return Column(
+                    children: [
+                      Expanded(
+                        child: buildStatusPanel(),
+                      ),
 
-                    decoration: BoxDecoration(
-                      color:
-                      const Color(0xff151C2C),
+                      Expanded(
+                        child: buildLogsPanel(),
+                      ),
+                    ],
+                  );
+                }
 
-                      borderRadius:
-                      BorderRadius.circular(
-                          15),
+                // DESKTOP VIEW
+
+                return Row(
+                  children: [
+                    Expanded(
+                      child: buildStatusPanel(),
                     ),
 
-                    child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
+                    Expanded(
+                      child: buildLogsPanel(),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 
-                      children: [
-                        const Text(
-                          "SYSTEM STATUS",
+  // ======================================================
+  // STATUS PANEL
+  // ======================================================
 
-                          style: TextStyle(
-                            color:
-                            Colors.cyanAccent,
-                            fontWeight:
-                            FontWeight.bold,
-                            fontSize: 20,
-                          ),
-                        ),
+  Widget buildStatusPanel() {
+    return Container(
+      margin: const EdgeInsets.all(10),
 
-                        const SizedBox(height: 20),
+      padding: const EdgeInsets.all(15),
 
-                        Text(
-                          "🚑 Teams: ${teams.length}",
-                          style:
-                          const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
+      decoration: BoxDecoration(
+        color: const Color(0xff151C2C),
 
-                        const SizedBox(height: 12),
+        borderRadius:
+        BorderRadius.circular(15),
+      ),
 
-                        Text(
-                          "🚨 Disasters: ${disasters.length}",
-                          style:
-                          const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
+      child: SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment:
+          CrossAxisAlignment.start,
 
-                        const SizedBox(height: 12),
+          children: [
+            const Text(
+              "SYSTEM STATUS",
 
-                        Text(
-                          "🚧 Blocked Roads: ${blockedRoads.length}",
-                          style:
-                          const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
+              style: TextStyle(
+                color: Colors.cyanAccent,
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+              ),
+            ),
 
-                        const SizedBox(height: 12),
+            const SizedBox(height: 12),
 
-                        Text(
-                          "🟢 Alpha Rescued: $alphaRescued",
-                          style:
-                          const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
+            buildStatusText(
+              "🚑 Teams: ${teams.length}",
+            ),
 
-                        const SizedBox(height: 12),
+            buildStatusText(
+              "🚨 Disasters: ${disasters.length}",
+            ),
 
-                        Text(
-                          "🔵 Beta Rescued: $betaRescued",
-                          style:
-                          const TextStyle(
-                            color: Colors.white,
-                            fontSize: 16,
-                          ),
-                        ),
+            buildStatusText(
+              "🚧 Blocked Roads: ${blockedRoads.length}",
+            ),
 
-                        const SizedBox(height: 12),
+            buildStatusText(
+              "🟢 Alpha Rescued: $alphaRescued",
+            ),
 
-                        Text(
-                          "📡 Mode: $currentMode",
+            buildStatusText(
+              "🔵 Beta Rescued: $betaRescued",
+            ),
 
-                          style:
-                          const TextStyle(
-                            color:
-                            Colors.orangeAccent,
-                            fontSize: 16,
-                          ),
-                        ),
-                      ],
+            const SizedBox(height: 8),
+
+            Text(
+              "📡 Mode: $currentMode",
+
+              style: const TextStyle(
+                color: Colors.orangeAccent,
+                fontSize: 14,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ======================================================
+  // STATUS TEXT
+  // ======================================================
+
+  Widget buildStatusText(String text) {
+    return Padding(
+      padding:
+      const EdgeInsets.only(bottom: 8),
+
+      child: Text(
+        text,
+
+        style: const TextStyle(
+          color: Colors.white,
+          fontSize: 14,
+        ),
+      ),
+    );
+  }
+
+  // ======================================================
+  // LOGS PANEL
+  // ======================================================
+
+  Widget buildLogsPanel() {
+    return Container(
+      margin: const EdgeInsets.all(10),
+
+      padding: const EdgeInsets.all(15),
+
+      decoration: BoxDecoration(
+        color: const Color(0xff151C2C),
+
+        borderRadius:
+        BorderRadius.circular(15),
+      ),
+
+      child: Column(
+        crossAxisAlignment:
+        CrossAxisAlignment.start,
+
+        children: [
+          const Text(
+            "LIVE LOGS",
+
+            style: TextStyle(
+              color: Colors.orangeAccent,
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+            ),
+          ),
+
+          const SizedBox(height: 10),
+
+          Expanded(
+            child: ListView.builder(
+              itemCount: logs.length,
+
+              itemBuilder:
+                  (context, index) {
+                return Padding(
+                  padding:
+                  const EdgeInsets.symmetric(
+                    vertical: 4,
+                  ),
+
+                  child: Text(
+                    logs[index],
+
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 13,
                     ),
                   ),
-                ),
-
-                // ======================================================
-                // LIVE LOGS
-                // ======================================================
-
-                Expanded(
-                  child: Container(
-                    margin:
-                    const EdgeInsets.all(10),
-
-                    padding:
-                    const EdgeInsets.all(15),
-
-                    decoration: BoxDecoration(
-                      color:
-                      const Color(0xff151C2C),
-
-                      borderRadius:
-                      BorderRadius.circular(
-                          15),
-                    ),
-
-                    child: Column(
-                      crossAxisAlignment:
-                      CrossAxisAlignment.start,
-
-                      children: [
-                        const Text(
-                          "LIVE LOGS",
-
-                          style: TextStyle(
-                            color:
-                            Colors.orangeAccent,
-                            fontWeight:
-                            FontWeight.bold,
-                            fontSize: 20,
-                          ),
-                        ),
-
-                        const SizedBox(height: 10),
-
-                        Expanded(
-                          child: ListView.builder(
-                            itemCount: logs.length,
-
-                            itemBuilder:
-                                (context, index) {
-                              return Padding(
-                                padding:
-                                const EdgeInsets.symmetric(
-                                  vertical: 4,
-                                ),
-
-                                child: Text(
-                                  logs[index],
-
-                                  style:
-                                  const TextStyle(
-                                    color:
-                                    Colors.white,
-                                    fontSize: 15,
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+                );
+              },
             ),
           ),
         ],
